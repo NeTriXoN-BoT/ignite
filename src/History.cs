@@ -126,6 +126,8 @@ namespace Ignite
         public BootRecord Previous;
         public double BestMs, AvgMs, PrevBestMs;
         public bool IsBest, First;
+        /// <summary>At least one boot (this one or an earlier one) finished before the time limit.</summary>
+        public bool AnyFinished;
         /// <summary>Of the last (up to) 10 finished boots, how many were slower than this one.</summary>
         public int FasterThan, Compared;
         public List<double> RecentSeconds = new List<double>();
@@ -138,6 +140,7 @@ namespace Ignite
             s.First = all.Count == 0;
             s.Previous = all.LastOrDefault();
             var clean = all.Where(x => !x.Busy).ToList();
+            s.AnyFinished = clean.Count > 0 || !cur.Busy;
             s.PrevBestMs = clean.Count > 0 ? clean.Min(x => x.TotalMs(firmware)) : double.NaN;
             s.IsBest = !cur.Busy && clean.Count >= 3 && total < s.PrevBestMs;
             s.BestMs = double.IsNaN(s.PrevBestMs) ? total : Math.Min(s.PrevBestMs, cur.Busy ? double.MaxValue : total);

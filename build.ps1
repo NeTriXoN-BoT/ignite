@@ -1,4 +1,5 @@
-# Builds Ignite.exe and the installer package dist\Ignite-<version>.zip
+# Builds bin\Release\Ignite.exe, then the installer dist\Ignite-Setup.exe with Inno Setup 6.7 or newer
+# (winget install JRSoftware.InnoSetup). Needs a .NET SDK for the build; the app itself runs on .NET Framework 4.7.2.
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 
@@ -6,16 +7,15 @@ dotnet build "$root\Ignite.csproj" -c Release -o "$root\bin\Release" --nologo
 if ($LASTEXITCODE) { throw 'build failed' }
 
 $exe = "$root\bin\Release\Ignite.exe"
-$version = ((Get-Item $exe).VersionInfo.ProductVersion -replace '\+.*', '')
-$pkg = Join-Path $root "dist\Ignite-$version"
-if (Test-Path $pkg) { Remove-Item $pkg -Recurse -Force }
-New-Item -ItemType Directory -Path $pkg -Force | Out-Null
+$version = ((Get-Item -LiteralPath $exe).VersionInfo.ProductVersion -replace '\+.*', '')
 
-Copy-Item $exe $pkg
-if (Test-Path "$exe.config") { Copy-Item "$exe.config" $pkg }
-Copy-Item "$root\installer\*" $pkg
+$iscc = @((Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'),
+          (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
+          (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if (-not $iscc) { throw 'Inno Setup 6.7 or newer is needed for the installer: winget install JRSoftware.InnoSetup' }
+& $iscc /Q "/DAppVersion=$version" "$root\installer\Ignite.iss"
+if ($LASTEXITCODE) { throw "Inno Setup failed ($LASTEXITCODE)" }
 
-$zip = "$pkg.zip"
-if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path $pkg -DestinationPath $zip
-Write-Host "Package: $zip"
+$setup = Join-Path $root 'dist\Ignite-Setup.exe'
+Write-Host "Installer: $setup (Ignite $version)"
+Write-Host "SHA-256:   $((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant())"

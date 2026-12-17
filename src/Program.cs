@@ -14,7 +14,7 @@ namespace Ignite
 {
     sealed class Args
     {
-        public bool Boot, Simulate, Demo, Real, AllThemes, Away;
+        public bool Boot, Simulate, Demo, Real, AllThemes, Away, Register, Unregister;
         public string Snapshot, Info, Trace, Theme, Position, Lang, Variant = "faster";
         public double Scale = 1.5;
 
@@ -27,6 +27,8 @@ namespace Ignite
                 switch (argv[i].ToLowerInvariant())
                 {
                     case "--boot": a.Boot = true; break;            // the sign-in task
+                    case "--register": a.Register = true; break;    // installer: create or update the sign-in task
+                    case "--unregister": a.Unregister = true; break; // uninstaller: delete the sign-in task
                     case "--simulate": a.Simulate = true; break;    // pretend you just signed in (nothing saved)
                     case "--demo": a.Demo = true; break;            // sample data
                     case "--away": a.Away = true; break;            // test: act as if nobody is at the PC
@@ -54,6 +56,9 @@ namespace Ignite
         {
             AppDomain.CurrentDomain.UnhandledException += (s, e) => CrashReport(e.ExceptionObject as Exception);
             var a = Args.Parse(argv);
+            // Exit code 0 = done, 2 = failed (the installer reports it).
+            if (a.Register) return LogonTask.Register() == null ? 0 : 2;
+            if (a.Unregister) return LogonTask.Unregister() == null ? 0 : 2;
             var cfg = Config.Load();
             if (a.Theme != null) cfg.Theme = a.Theme.ToLowerInvariant();
             if (a.Position != null) cfg.Position = Config.NormalizePosition(a.Position);
@@ -143,7 +148,7 @@ namespace Ignite
                 "sign-in screen " + Fmt.Sec(b.SignInWaitMs) + " (left out of the boot time)",
                 "explorer log   " + (ShellLog.Enabled() ? "on" : "OFF (only the settled-system check can be used)"),
                 "apps launched  " + (ShellLog.Step(b.Logon, sid, "Finalize") is DateTime f ? f.ToString("HH:mm:ss.fff", ci) + "   (+" + Fmt.Sec((f - b.Logon).TotalMilliseconds) + " after sign-in)" : "not logged yet"),
-                "run keys done  " + (ShellLog.RunKeysDone(b.Logon, sid, DateTime.UtcNow) is DateTime rk ? rk.ToString("HH:mm:ss.fff", ci) + "   (fallback signal)" : "not found"),
+                "run keys done  " + (ShellLog.RunKeysDone(b.Logon, sid, RunKeysWindowEnd(b.Logon)) is DateTime rk ? rk.ToString("HH:mm:ss.fff", ci) + "   (fallback signal)" : "not found"),
                 "taskbar up     " + (ShellLog.Step(b.Logon, sid, "ImmersiveShellAndTaskbar") is DateTime tb ? tb.ToString("HH:mm:ss.fff", ci) : "not logged"),
                 "startup apps   " + StartupApps.Count(),
                 "disk counter   " + disk,
@@ -154,6 +159,13 @@ namespace Ignite
             };
             File.WriteAllLines(path, lines);
             return 0;
+        }
+
+        /// <summary>Run-key events after the sign-in window (an Explorer restart days later) say nothing about this boot.</summary>
+        static DateTime RunKeysWindowEnd(DateTime logon)
+        {
+            var end = logon.ToUniversalTime().AddMinutes(15);
+            return end < DateTime.UtcNow ? end : DateTime.UtcNow;
         }
 
     }

@@ -4,7 +4,7 @@
 
 ## Timing
 
-The installer puts Ignite in `%LOCALAPPDATA%\Programs\Ignite Boot Notifier`. A scheduled task named `Ignite Boot Notifier (<user SID>)` runs `Ignite.exe --boot` at sign-in for that Windows account. The Start menu shortcut uses `--last` to show the most recent result.
+The setup installs Ignite for the current user in `%LOCALAPPDATA%\Programs\Ignite Boot Notifier`, without administrator rights. It runs `Ignite.exe --register`, which creates a scheduled task named `Ignite Boot Notifier (<user SID>)` that runs `Ignite.exe --boot` at sign-in for that Windows account. The Start menu shortcut uses `--last` to show the most recent result. The uninstaller ends any running Ignite and removes the task with `--unregister`.
 
 [BootInfo.cs](../src/BootInfo.cs) reads Windows event logs and the registry. It uses Kernel-General event 12 for kernel start and Kernel-Boot event 27 to account for Fast Startup. Kernel-Boot event 30 provides firmware and loader times on supported machines. If firmware time is unavailable, Ignite checks `FwPOSTTime` in the registry and hides the firmware segment if neither source reports it.
 
@@ -20,7 +20,7 @@ When available, Kernel-Boot event 32 supplies BitLocker input time. Ignite estim
 
 ## Local files
 
-Open **… → Open history and settings folder** to find `%LOCALAPPDATA%\Ignite Boot Notifier`. The app stores up to 250 measurements in a semicolon-delimited `history.csv`. It writes `crash.txt` only if an unhandled exception occurs.
+Open **… → Open history and settings folder** to find `%LOCALAPPDATA%\Ignite Boot Notifier`. The app stores up to 250 measurements in a semicolon-delimited `history.csv`. It writes `crash.txt` only if an unhandled exception occurs. When you uninstall, Ignite asks whether to delete these files. It never deletes other files in that folder.
 
 The card edits most preferences in `settings.ini`. Close the card before changing the file manually. The next launch reads the new values.
 
@@ -34,13 +34,24 @@ The card edits most preferences in `settings.ini`. Close the card before changin
 
 ## Build from source
 
-On Windows, install a recent .NET SDK. The app uses WPF and targets .NET Framework 4.7.2. Run this from the repository root in PowerShell.
+On Windows, install a recent .NET SDK and [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7 or newer (`winget install JRSoftware.InnoSetup`). The app uses WPF and targets .NET Framework 4.7.2. Run this from the repository root in PowerShell.
 
 ```powershell
 .\build.ps1
 ```
 
-The build produces `bin\Release\Ignite.exe` and `dist\Ignite-<version>.zip`. GitHub Releases uses the stable filename `Ignite-Windows.zip` for the same archive. The icon is checked in. To redraw it, run `python tools\make_icon.py` with Pillow installed.
+The build produces `bin\Release\Ignite.exe` and the installer `dist\Ignite-Setup.exe` from [installer/Ignite.iss](../installer/Ignite.iss). GitHub Releases uses the same filename. The icon and the wizard images are checked in. To redraw them, run `python tools\make_icon.py` and `python tools\make_installer_art.py` with Pillow and NumPy installed.
+
+### Silent install
+
+| Command | Result |
+| --- | --- |
+| `Ignite-Setup.exe /VERYSILENT` | Installs or updates Ignite without showing the wizard. |
+| `Ignite-Setup.exe /VERYSILENT /TASKS=""` | Installs Ignite without the sign-in task, so no boots are measured. |
+| `unins000.exe /VERYSILENT` | Uninstalls Ignite and keeps the history and settings. |
+| `unins000.exe /VERYSILENT /REMOVEDATA` | Uninstalls Ignite and deletes the history and settings. |
+
+`unins000.exe` is in the program folder.
 
 ## Try a sample
 
@@ -59,3 +70,4 @@ These commands run without installing a sign-in task. Screenshots use sample dat
 | `--away` | Simulate an empty desk. Create `%TEMP%\ignite-test-back.flag` to signal your return. |
 | `--info boot-info.log` | Write timing and signal diagnostics for this PC. |
 | `--lang en` | Display the card in English for this run. |
+| `--register`, `--unregister` | Create or delete the sign-in task for the current user. The setup and uninstaller use these. |

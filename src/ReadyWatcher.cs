@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.Eventing.Reader;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -78,7 +79,7 @@ namespace Ignite
             var next = new HashSet<uint>();
             Pids(pids);
             DateTime prev = started;
-            trace?.WriteLine($"start {started.ToLocalTime():HH:mm:ss.fff} logon {logon:HH:mm:ss.fff} cores {cores} cpuLimit {cpuLimit:0.0}% spike {cpuSpike:0}% disk<= {cfg.Disk}% calm {need} samples, shell log {(shellLogOn ? "on" : "off")}");
+            Log($"start {started.ToLocalTime():HH:mm:ss.fff} logon {logon:HH:mm:ss.fff} cores {cores} cpuLimit {cpuLimit:0.0}% spike {cpuSpike:0}% disk<= {cfg.Disk}% calm {need} samples, shell log {(shellLogOn ? "on" : "off")}");
 
             ReadyResult Result(DateTime readyUtc, bool busy) => new ReadyResult
             {
@@ -91,7 +92,13 @@ namespace Ignite
             {
                 launched = at; how = why;
                 scanFrom = -1; // (re)start the search for a settled stretch from this point
-                trace?.WriteLine($"apps launched {at?.ToLocalTime():HH:mm:ss.fff} via {why}");
+                Log($"apps launched {at?.ToLocalTime():HH:mm:ss.fff} via {why}");
+            }
+
+            // Same numbers on every PC (decimal point, ":" between hours and minutes), whatever the Windows language.
+            void Log(FormattableString line)
+            {
+                if (trace != null) trace.WriteLine(FormattableString.Invariant(line));
             }
 
             try
@@ -117,7 +124,7 @@ namespace Ignite
                         diskLoading = null;
                         diskWeak = disk == null || disk.InstanceName == "_Total";
                         if (diskWeak) Stricter(ref need, ref maxNewProcs);
-                        trace?.WriteLine($"drive counter: {(disk == null ? "none" : disk.InstanceName)}");
+                        Log($"drive counter: {(disk == null ? "none" : disk.InstanceName)}");
                     }
                     double diskBusy = 0;
                     bool hasDisk = false;
@@ -129,7 +136,7 @@ namespace Ignite
 
                     samples.Add(new Sample { From = prev, Cpu = cpu, Disk = diskBusy, HasDisk = hasDisk, NewProcs = fresh });
                     prev = now;
-                    trace?.WriteLine($"{now.ToLocalTime():HH:mm:ss.fff} cpu {cpu,5:0.0} disk {(hasDisk ? diskBusy.ToString("0.0") : "-"),5} new {fresh}");
+                    Log($"{now.ToLocalTime():HH:mm:ss.fff} cpu {cpu,5:0.0} disk {(hasDisk ? diskBusy.ToString("0.0", CultureInfo.InvariantCulture) : "-"),5} new {fresh}");
 
                     bool shellUp = Native.ShellReady();
                     if (shellUp && shellUpSince == null) shellUpSince = now;
@@ -182,14 +189,14 @@ namespace Ignite
                             var ready = samples[scanFrom].From;
                             if (ready < launched.Value) ready = launched.Value;
                             if (ready < logonUtc) ready = logonUtc;
-                            trace?.WriteLine($"ready {ready.ToLocalTime():HH:mm:ss.fff}");
+                            Log($"ready {ready.ToLocalTime():HH:mm:ss.fff}");
                             return Result(ready, false);
                         }
                     }
 
                     if (clock.Elapsed.TotalMilliseconds >= maxWaitMs)
                     {
-                        trace?.WriteLine("gave up waiting");
+                        Log($"gave up waiting");
                         return Result(now, true);
                     }
                 }
@@ -287,6 +294,7 @@ namespace Ignite
             try
             {
                 string xpath = "*[System[((EventID=9705) or (EventID=9706)) and " + Events.Since(logon.AddSeconds(-2))
+                             + " and " + Events.Until(nowUtc)
                              + (sid != null ? " and Security[@UserID='" + sid + "']" : "") + "]]";
                 int open = 0, n = 0;
                 bool runDone = false;

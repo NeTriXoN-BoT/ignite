@@ -98,7 +98,7 @@ namespace Ignite
                 if (ev7001 != null && t7001 >= kernel) logon = t7001;
             }
             if (logon == null || logon < kernel)
-                logon = Process.GetCurrentProcess().StartTime;
+                using (var me = Process.GetCurrentProcess()) logon = me.StartTime;
             b.Logon = logon.Value;
             b.SignInWaitMs = bitlockerMs + SignInWait(kernel, b.Logon);
 
@@ -198,6 +198,9 @@ namespace Ignite
 
         /// <summary>XPath condition: logged at or after <paramref name="t"/> (event times are UTC).</summary>
         public static string Since(DateTime t) => "TimeCreated[@SystemTime>='" + Utc(t) + "']";
+
+        /// <summary>XPath condition: logged at or before <paramref name="t"/>.</summary>
+        public static string Until(DateTime t) => "TimeCreated[@SystemTime<='" + Utc(t) + "']";
 
         static string Utc(DateTime t) =>
             t.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);

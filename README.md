@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/NeTriXoN-BoT/ignite/releases/latest/download/Ignite-Windows.zip"><img src="assets/download-en.svg" width="316" alt="Download Ignite for Windows (ZIP)"></a><br>
+  <a href="https://github.com/NeTriXoN-BoT/ignite/releases/latest/download/Ignite-Setup.exe"><img src="assets/download-en.svg" width="316" alt="Download the Ignite installer for Windows"></a><br>
   Windows 10 (1803+) and Windows 11 · No admin rights needed<br>
   <a href="https://github.com/NeTriXoN-BoT/ignite/releases/latest">Release notes</a> · <a href="docs/technical.md">How it works</a>
 </p>
@@ -19,11 +19,11 @@
 
 ## Get started
 
-1. Download the [Windows ZIP](https://github.com/NeTriXoN-BoT/ignite/releases/latest/download/Ignite-Windows.zip), extract the whole folder and run **`Install.cmd`**.
+1. Download [**Ignite-Setup.exe**](https://github.com/NeTriXoN-BoT/ignite/releases/latest/download/Ignite-Setup.exe) and run it. Ignite installs for your Windows account, so no administrator rights are needed. Running it again updates Ignite and keeps your history.
 2. Open **Ignite** from Start to try the card. You'll see sample data until the first measurement.
 3. Restart and sign in. When startup activity settles, Ignite shows the result in the corner of your screen.
 
-Ignite is unsigned. Windows Smart App Control may block it.
+Ignite is unsigned. If SmartScreen warns you, choose **More info → Run anyway**. Smart App Control may block it entirely.
 
 ## Read the card
 
@@ -61,7 +61,7 @@ Right-click the card or choose **…** to pick a corner and choose from 11 theme
 
 Ignite runs from a scheduled task for your Windows account. Your last 250 boots and preferences stay on your PC in `%LOCALAPPDATA%\Ignite Boot Notifier`. Choose **Open history and settings folder** to view `history.csv` and `settings.ini`.
 
-Uninstall **Ignite Boot Notifier** under **Settings → Apps** to remove the program and its data. To keep your history and preferences, run `Uninstall.cmd -KeepData` from the extracted folder instead.
+Uninstall **Ignite Boot Notifier** under **Settings → Apps**. The uninstaller removes the program, its sign-in task and its Start menu entry, then asks whether to delete your history and settings too.
 
 ## Development
 

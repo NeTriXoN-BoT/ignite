@@ -17,13 +17,22 @@ namespace Ignite
     {
         public static string Sec(double ms) => (ms / 1000).ToString("0.0", L.Num) + " s";
 
+        /// <summary>The gauge number: "64.4" seconds, or "3:02" minutes from 100 s on.</summary>
         public static void Big(double ms, out string number, out string unit)
         {
             double s = Math.Max(0, ms / 1000);
             if (s < 99.95) { number = s.ToString("0.0", L.Num); unit = L.T("SECONDS", "SEKUNDEN"); return; }
-            int whole = (int)Math.Round(s);
-            number = (whole / 60).ToString(CultureInfo.InvariantCulture) + ":" + (whole % 60).ToString("00", CultureInfo.InvariantCulture);
+            number = MinSec(s);
             unit = L.T("MINUTES", "MINUTEN");
+        }
+
+        /// <summary>A whole boot in the same unit as the gauge: "63.8 s", or "2:08 min" from 100 s on.</summary>
+        public static string Total(double ms) => ms / 1000 < 99.95 ? Sec(ms) : MinSec(Math.Max(0, ms / 1000)) + " min";
+
+        static string MinSec(double seconds)
+        {
+            int whole = (int)Math.Round(seconds);
+            return (whole / 60).ToString(CultureInfo.InvariantCulture) + ":" + (whole % 60).ToString("00", CultureInfo.InvariantCulture);
         }
 
         /// <summary>WPF has no letter-spacing, so caps labels get hair spaces between the letters.</summary>
@@ -551,9 +560,10 @@ namespace Ignite
             var spark = Spark();
             g.Children.Add(spark);
 
-            var best = Stat(L.T("BEST", "BESTZEIT"), Fmt.Sec(st.BestMs));
+            // No finished boot yet (only timed-out ones): a "best" or "average" would be made up.
+            var best = Stat(L.T("BEST", "BESTZEIT"), st.AnyFinished ? Fmt.Total(st.BestMs) : "–");
             SetColumn(best, 2); g.Children.Add(best);
-            var avg = Stat(L.T("AVERAGE", "SCHNITT"), Fmt.Sec(st.AvgMs));
+            var avg = Stat(L.T("AVERAGE", "SCHNITT"), st.AnyFinished ? Fmt.Total(st.AvgMs) : "–");
             SetColumn(avg, 3); g.Children.Add(avg);
 
             var btn = StartupButton();

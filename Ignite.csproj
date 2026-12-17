@@ -15,7 +15,9 @@
     <Prefer32Bit>false</Prefer32Bit>
     <DebugType>none</DebugType>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
+    <!-- File properties show "1.2.0", not "1.2.0+<git commit>" -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Ignite</Product>
     <AssemblyTitle>Ignite boot notifier</AssemblyTitle>
     <Description>Shows how long the PC took to boot once Windows is ready</Description>
@@ -23,6 +25,8 @@
 
   <ItemGroup>
     <Compile Remove="dist\**" />
+    <!-- "dynamic" for the Task Scheduler COM API (LogonTask.cs); part of .NET Framework, nothing extra to ship -->
+    <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
 
 </Project>
