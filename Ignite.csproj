@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.7.2+ ships with every Windows 10 (1803+) and 11, so the exe runs on any PC without a runtime install -->
+    <TargetFramework>net472</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Ignite</AssemblyName>
+    <RootNamespace>Ignite</RootNamespace>
+    <StartupObject>Ignite.Program</StartupObject>
+    <ApplicationIcon>assets\ignite.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <DebugType>none</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Version>1.1.0</Version>
+    <Product>Ignite</Product>
+    <AssemblyTitle>Ignite boot notifier</AssemblyTitle>
+    <Description>Shows how long the PC took to boot once Windows is ready</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="dist\**" />
+  </ItemGroup>
+
+</Project>

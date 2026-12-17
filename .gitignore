@@ -1,0 +1,20 @@
+# .NET and IDE output
+[Bb]in/
+[Oo]bj/
+.vs/
+.idea/
+*.user
+*.suo
+*.pdb
+
+# Release archives, snapshots and local diagnostics
+/dist/
+/preview.png
+*.error.txt
+*.log
+history.csv
+settings.ini
+crash.txt
+__pycache__/
+Thumbs.db
+.DS_Store
