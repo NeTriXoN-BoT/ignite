@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://github.com/NeTriXoN-BoT/ignite/releases/latest/download/Ignite-Windows.zip"><img src="assets/download-en.svg" width="316" alt="Download Ignite for Windows (ZIP)"></a><br>
   Windows 10 (1803+) and Windows 11 · No admin rights needed<br>
-  <a href="https://github.com/NeTriXoN-BoT/ignite/releases/latest">Release notes</a> · <a href="docs/README.de.md">Deutsch</a>
+  <a href="https://github.com/NeTriXoN-BoT/ignite/releases/latest">Release notes</a> · <a href="docs/technical.md">How it works</a>
 </p>
 
 <p align="center">
@@ -52,19 +52,10 @@ On systems without full Explorer or drive data, Ignite uses fallback signals and
 
 ## Make it yours
 
-Right-click the card or choose **…** to pick a corner, switch between English and German, or choose from 11 themes including your Windows accent color. You can also enable a three-note chime, exclude firmware time or keep the card open.
+Right-click the card or choose **…** to pick a corner and choose from 11 themes including your Windows accent color. You can also enable a three-note chime, exclude firmware time or keep the card open.
 
 - **Away from your desk?** The card waits for keyboard or mouse input before starting its 15-second countdown. Hover to pause it or click to dismiss.
 - **Missed the card?** Open **Ignite** from Start to see the last measurement. Ignite stays out of the way of full-screen games and videos.
-
-<details>
-<summary>Show the settings panel</summary>
-
-<p align="center">
-  <img src="assets/screenshots/settings-en.png" width="320" alt="Ignite settings with theme, position, language, chime, BIOS time and display options">
-</p>
-
-</details>
 
 ## Local data and removal
 

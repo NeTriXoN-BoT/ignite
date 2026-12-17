@@ -1,6 +1,6 @@
 # How Ignite measures a boot
 
-[Back to Ignite](../README.md) · [Deutsch](README.de.md)
+[Back to Ignite](../README.md)
 
 ## Timing
 
@@ -48,8 +48,8 @@ These commands run without installing a sign-in task. Screenshots use sample dat
 
 ```powershell
 .\bin\Release\Ignite.exe --demo --lang en
-.\bin\Release\Ignite.exe --snapshot preview.png --lang de --theme azure
-.\bin\Release\Ignite.exe --snapshot themes.png --themes
+.\bin\Release\Ignite.exe --snapshot preview.png --lang en --theme azure
+.\bin\Release\Ignite.exe --snapshot themes.png --lang en --themes
 ```
 
 | Switch | Behavior |
@@ -58,4 +58,4 @@ These commands run without installing a sign-in task. Screenshots use sample dat
 | `--simulate --trace trace.log` | Run the readiness check as if you just signed in and log each sample. No measurement is appended to history. |
 | `--away` | Simulate an empty desk. Create `%TEMP%\ignite-test-back.flag` to signal your return. |
 | `--info boot-info.log` | Write timing and signal diagnostics for this PC. |
-| `--lang en` or `--lang de` | Choose the language for this run. |
+| `--lang en` | Display the card in English for this run. |
