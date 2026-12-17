@@ -67,8 +67,6 @@ Uninstall **Ignite Boot Notifier** under **Settings → Apps**. The uninstaller 
 
 [Build and test Ignite](docs/technical.md#build-from-source) with the .NET SDK on Windows.
 
-I maintain Ignite myself. I don’t accept outside contributions, bug reports or feature requests.
-
 ## License
 
 Ignite is licensed under the [MIT License](LICENSE). It is an independent project and is not affiliated with Microsoft.
